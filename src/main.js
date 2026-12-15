@@ -734,7 +734,16 @@ import {
   function captureExternalPlaybackResume() {
     const videos = getExternalPageVideos();
     const playingVideos = videos.filter((video) => !video.paused && !video.ended);
+    const meta = isLivePage() ? null : getCurrentPlaybackPageMeta();
+    if (meta?.bvid) {
+      const params = new URL(meta.href).searchParams;
+      meta.p = Number(params.get('p') || params.get('page')) || 1;
+    }
+    const mainVideos = videos.filter(video => video.closest(getPlaybackPlayerSelector()));
     return {
+      meta,
+      video: mainVideos.find(video => playingVideos.includes(video)) || mainVideos[0] ||
+        (videos.length === 1 ? videos[0] : null),
       shouldResume: playingVideos.length > 0,
       videos: playingVideos,
     };
@@ -3469,6 +3478,37 @@ import {
     }
   }
 
+  function syncClosingPipProgress(targetWindow) {
+    const { player, bootstrap } = state.pip;
+    if (!player || !bootstrap || isLiveBootstrap(bootstrap)) return;
+    const home = isHomeShellOpen();
+    const resume = state.externalPlaybackResume;
+    const meta = home ? state.home.bootstrap?.playerInfo : resume?.meta;
+    if (!meta || !isSamePlayback(meta, bootstrap)) return;
+
+    // Window.closed can already be true during pagehide, before disconnect().
+    const media = targetWindow.document.querySelector('#bilibili-player video');
+    const time = media?.readyState > 0 ? media.currentTime :
+      readNumericPlayerValue(player, ['getCurrentTime', 'currentTime', 'time']);
+    if (!Number.isFinite(time) || time < 0) return;
+    if (time === 0 && media?.readyState === 0) return;
+    if (home && typeof state.home.player?.seek === 'function') {
+      try {
+        state.home.player.seek({ value: time, autoplay: false });
+        return;
+      } catch {
+        // Fall back to the media element when Nano cannot seek.
+      }
+    }
+    const video = home ? getPlaybackVideo('home') : resume?.video;
+    if (!video?.isConnected) return;
+    try {
+      video.currentTime = time;
+    } catch {
+      // Closing PiP must still clean up and restore the page.
+    }
+  }
+
   function attachPipWindowCloseSync(targetWindow) {
     if (!targetWindow || targetWindow.closed || targetWindow.__biliPopupPlayerNanoCloseSyncBound) return;
     targetWindow.__biliPopupPlayerNanoCloseSyncBound = true;
@@ -3476,6 +3516,7 @@ import {
     targetWindow.addEventListener('pagehide', () => {
       if (state.pip.win !== targetWindow) return;
       targetWindow.__biliPopupPlayerNanoClosed = true;
+      syncClosingPipProgress(targetWindow);
       // Dispose while the closing window still owns its player and controls.
       disposePipPlayer();
       disposePipComments();
