@@ -1,0 +1,16 @@
+# Anthropic / Claude crawling is opted out by the maintainers.
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Agent
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: claude-code
+User-agent: claude-cli
+User-agent: claude-desktop
+User-agent: claude-mcp
+User-agent: anthropicbot
+Disallow: /
+
+User-agent: *
+Allow: /
