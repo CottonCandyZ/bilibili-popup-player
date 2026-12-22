@@ -24,6 +24,7 @@ await writeFile('dist/_headers', [fileName, metaFileName].map((name) => `/${name
 await copyFile('LICENSE', 'dist/LICENSE');
 await copyFile('THIRD_PARTY_NOTICES.txt', 'dist/THIRD_PARTY_NOTICES.txt');
 await cp('assets', 'dist/assets', { recursive: true, force: true });
+await cp('public', 'dist', { recursive: true, force: true });
 await writeFile(
   'dist/index.html',
   `<!doctype html>

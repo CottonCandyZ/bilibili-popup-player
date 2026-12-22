@@ -1,6 +1,10 @@
 # Bilibili Popup Player
 
+[![Anthropic Claude: Opted Out](https://img.shields.io/badge/Anthropic_Claude-Opted_Out-dc2626.svg)](CLAUDE.md)
+
 在 B 站边看视频边浏览页面，支持网页小窗、迷你播放器和独立小窗。
+
+本项目声明退出 Anthropic / Claude 的抓取、索引、训练和辅助开发；贡献者请勿将项目内容提交给这些服务。仓库及安装站点的拦截措施见 [CLAUDE.md](CLAUDE.md)，现有 AGPL 许可继续适用。
 
 ## 功能
 
