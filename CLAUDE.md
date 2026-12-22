@@ -23,5 +23,3 @@ These site controls take effect when the build is deployed. User-Agent checks de
 ## License
 
 This is a maintainer usage and contribution policy, not an additional restriction on the [AGPL-3.0 license](LICENSE). Existing license grants and third-party notices remain in effect.
-
-Background: [V2EX topic](https://www.v2ex.com/t/1266216).
